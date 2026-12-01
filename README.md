@@ -15,6 +15,37 @@ docker run -it --privileged myridia/opencode bash
 opencode
 ```
 
+### Local Colibri server
+
+The image ships the Colibri provider plugin pointed at a `coli serve`:
+
+- base URL `http://127.0.0.1:8765/v1`
+- model `colibri/qwen3.6-colibri`, set as the default
+- agent `local` — short prompt, shell only, for the slower CPU model
+
+`127.0.0.1` inside the container is the container itself, so run with
+`--network host`.
+
+The LAN instance is configured as a second provider, `chat/qwen3.6-colibri`
+(`https://chat.salamander-jewelry.net/v1`). It uses the plain
+`openai-compatible` package instead of the plugin, because the plugin fixes its
+provider id to `colibri` — a second plugin entry would collide with the first
+rather than add a provider.
+
+The minica root of `*.salamander-jewelry.net` is baked in from
+`certs/minica.pem`, so both `curl` and opencode (Bun/Node via
+`NODE_EXTRA_CA_CERTS`) trust that endpoint. To serve your own `coli serve`
+instead, bind it to the LAN and override the URL in
+`~/.config/opencode/opencode.json`:
+
+```
+cd colibri/c && COLI_API_KEY=<key> ./coli serve --host 0.0.0.0 --model <dir> --kv-slots 3
+```
+
+`coli serve` refuses a non-loopback bind without `COLI_API_KEY`
+(`COLI_ALLOW_INSECURE_BIND=1` overrides). Pass the same key to the plugin's
+`apiKey` option.
+
 ### Docker-in-Docker
 
 The image ships `docker.io` + `docker-cli`; the entrypoint starts its own

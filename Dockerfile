@@ -151,10 +151,14 @@ RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --de
 
 ENV PATH="/root/.opencode/bin:/root/.local/bin:/root/.cargo/bin:${PATH}"
 
+COPY certs/minica.pem /usr/local/share/ca-certificates/salamander-minica.crt
+RUN update-ca-certificates
+ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/salamander-minica.crt
+
 RUN curl -fsSL https://opencode.ai/v2/install | bash
-RUN opencode plugin add @khalilgharbaoui/opencode-colibri@0.1.1
-RUN mkdir -p /root/.config/opencode \
- && printf '%s\n' '{"plugins":[{"package":"@khalilgharbaoui/opencode-colibri@0.1.1","options":{"baseURL":"http://192.168.43.2:8000/v1"}}]}' > /root/.config/opencode/opencode.json
+RUN mkdir -p /root/.config/opencode/agents \
+ && printf '%s\n' '{"$schema":"https://opencode.ai/config.json","model":"colibri/qwen3.6-colibri","plugins":[{"package":"@khalilgharbaoui/opencode-colibri","options":{"baseURL":"http://127.0.0.1:8765/v1"}}],"providers":{"chat":{"name":"chat.salamander-jewelry.net","package":"@opencode/ai/providers/openai-compatible","settings":{"baseURL":"https://chat.salamander-jewelry.net/v1"},"models":{"qwen3.6-colibri":{"name":"Qwen3.6 Colibri (LAN)","capabilities":{"tools":true,"input":["text"],"output":["text"]},"limit":{"context":262144,"output":8192}}}}}}' > /root/.config/opencode/opencode.json \
+ && printf '%s\n' '---' 'description: Short-prompt agent for the local Colibri model' 'mode: primary' 'model: colibri/qwen3.6-colibri' 'permissions:' '  - action: "*"' '    resource: "*"' '    effect: deny' '  - action: shell' '    resource: "*"' '    effect: allow' '---' 'Answer briefly. Use the shell tool when you need to look at files.' > /root/.config/opencode/agents/local.md
 RUN . /root/.bashrc
 COPY entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/entrypoint.sh
