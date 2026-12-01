@@ -23,11 +23,14 @@ GWDG OBS mirror (`ftp.gwdg.de`): `download.opensuse.org` redirects to mirrors th
 can be out of sync and fail apt with `File has unexpected size`. `yq` and DuckDB
 are installed as release binaries because Debian 13 does not package them.
 The image bakes `/root/.config/opencode/opencode.json` with the Colibri plugin
-pointing at `http://127.0.0.1:8765/v1` and model `colibri/qwen3.6-colibri`, plus
+pointing at `http://192.168.43.2:8765/v1` (the host address reachable from the
+container), model `colibri/qwen3.6-colibri`, and a
+fallback model entry so the provider stays in the picker when the server is
+down, plus
 a short-prompt `local` agent in `/root/.config/opencode/agents/local.md`. Port
 8765 is deliberate: opencode polls `127.0.0.1:8000` for vLLM and fills
-Colibri's 8-connection limit. `127.0.0.1` is the container's namespace, so the
-server must run there (e.g. `--network host`). The LAN instance
+Colibri's 8-connection limit. `127.0.0.1` inside the container is the container
+itself, so the config uses the host address; `--network host` works too. The LAN instance
 `https://chat.salamander-jewelry.net/v1` (`192.168.80.241`, model
 `qwen3.6-colibri`) is a second provider `chat`, registered by the local plugin
 `config/plugins/chat` over `@opencode/ai/providers/openai-compatible`; the

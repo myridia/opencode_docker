@@ -158,7 +158,6 @@ ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/salamander-minica.crt
 RUN curl -fsSL https://opencode.ai/v2/install | bash
 COPY config/opencode.json /root/.config/opencode/opencode.json
 COPY config/agents/local.md /root/.config/opencode/agents/local.md
-COPY config/plugins /root/.config/opencode/plugins
 RUN . /root/.bashrc
 COPY entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/entrypoint.sh

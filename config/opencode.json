@@ -5,9 +5,16 @@
     {
       "package": "@khalilgharbaoui/opencode-colibri",
       "options": {
-        "baseURL": "http://127.0.0.1:8765/v1"
+        "baseURL": "http://192.168.43.2:8765/v1",
+        "models": {
+          "qwen3.6-colibri": {
+            "context": 262144,
+            "output": 8192
+          }
+        }
       }
-    },
-    "/root/.config/opencode/plugins/chat"
+    }
   ]
 }
+
+

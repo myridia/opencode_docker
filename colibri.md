@@ -60,8 +60,9 @@ cd colibri/c
   --ctx 65536 --host 0.0.0.0 --port 8765
 ```
 
-`COLI_API_KEY` in the environment is picked up by `serve`; the plugin sends it
-as `Authorization: Bearer`.
+`COLI_API_KEY` in the environment is picked up by `serve`; set `COLIBRI_API_KEY`
+to the same value for opencode, and the plugin sends it as `Authorization:
+Bearer`.
 
 ## 3. Check it
 
@@ -88,18 +89,27 @@ The image bakes `/root/.config/opencode/opencode.json`:
   "plugins": [
     {
       "package": "@khalilgharbaoui/opencode-colibri",
-      "options": { "baseURL": "http://127.0.0.1:8765/v1" }
+      "options": {
+        "baseURL": "http://192.168.43.2:8765/v1",
+        "models": {
+          "qwen3.6-colibri": { "context": 262144, "output": 8192 }
+        }
+      }
     },
     "/root/.config/opencode/plugins/chat"
   ]
 }
 ```
 
+The `models` entry is a fallback: the plugin registers the provider from it when
+the server is down, and replaces it with the live `/v1/models` list when the
+server answers. Without it, Colibri disappears from the model picker.
+
 Two endpoints, two plugins:
 
 | Provider | Endpoint | How |
 |---|---|---|
-| `colibri` | `http://127.0.0.1:8765/v1` | `@khalilgharbaoui/opencode-colibri` plugin, model list from the server |
+| `colibri` | `http://192.168.43.2:8765/v1` | `@khalilgharbaoui/opencode-colibri` plugin, model list from the server |
 | `chat` | `https://chat.salamander-jewelry.net/v1` | local plugin `config/plugins/chat`, same `/v1/models` discovery at the LAN URL |
 
 The bundled plugin hard-codes its provider id to `colibri`, so a second
@@ -116,15 +126,17 @@ turn.
 
 ## 5. Networking from the container
 
-`127.0.0.1` inside the container is the container, not the host. Two options:
+`127.0.0.1` inside the container is the container, not the host, so the baked
+config uses `192.168.43.2:8765`. The gateway must bind `0.0.0.0`. Two options:
 
-- `docker run -it --privileged --network host myridia/opencode bash` — the
-  plugin's `127.0.0.1:8765` then reaches the host server.
-- Leave the default bridge network and use `chat/qwen3.6-colibri`, which points
-  at the LAN address `192.168.80.241`.
+- Run with `docker run -it --privileged --network host myridia/opencode bash`;
+  the host address still resolves, and `127.0.0.1:8765` reaches the server too.
+- Leave the default bridge network — the baked host address reaches the server
+  at `192.168.43.2:8765`. The `chat/qwen3.6-colibri` provider points at the LAN
+  address `192.168.80.241`.
 
-For any other host, either publish the port (`-p 8765:8765` is not enough by
-itself — the server must bind `0.0.0.0`) or use the host's reachable IP.
+For any other host, publish the port (`-p 8765:8765` is not enough by itself —
+the server must bind `0.0.0.0`) and set the reachable host IP in the config.
 
 ## 6. TLS for the LAN instance
 
