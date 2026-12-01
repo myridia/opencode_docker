@@ -1,0 +1,13 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "colibri/qwen3.6-colibri",
+  "plugins": [
+    {
+      "package": "@khalilgharbaoui/opencode-colibri",
+      "options": {
+        "baseURL": "http://127.0.0.1:8765/v1"
+      }
+    },
+    "/root/.config/opencode/plugins/chat"
+  ]
+}
