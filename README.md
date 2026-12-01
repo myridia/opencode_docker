@@ -17,7 +17,7 @@ opencode
 
 ### Local Colibri server
 
-The image ships the Colibri provider plugin pointed at a `coli serve`:
+Setup guide: [`colibri.md`](colibri.md). The image ships the Colibri provider plugin pointed at a `coli serve`:
 
 - base URL `http://127.0.0.1:8765/v1`
 - model `colibri/qwen3.6-colibri`, set as the default
@@ -27,10 +27,12 @@ The image ships the Colibri provider plugin pointed at a `coli serve`:
 `--network host`.
 
 The LAN instance is configured as a second provider, `chat/qwen3.6-colibri`
-(`https://chat.salamander-jewelry.net/v1`). It uses the plain
-`openai-compatible` package instead of the plugin, because the plugin fixes its
-provider id to `colibri` — a second plugin entry would collide with the first
-rather than add a provider.
+(`https://chat.salamander-jewelry.net/v1`). It is a local plugin
+(`config/plugins/chat`) that registers provider id `chat` over the plain
+`openai-compatible` package, because the bundled plugin fixes its provider id to
+`colibri` — a second entry of that package would collide with the first rather
+than add a provider. The local plugin reads `/v1/models` at the LAN URL and
+falls back to `qwen3.6-colibri` when the server is unreachable.
 
 The minica root of `*.salamander-jewelry.net` is baked in from
 `certs/minica.pem`, so both `curl` and opencode (Bun/Node via

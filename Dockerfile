@@ -156,9 +156,9 @@ RUN update-ca-certificates
 ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/salamander-minica.crt
 
 RUN curl -fsSL https://opencode.ai/v2/install | bash
-RUN mkdir -p /root/.config/opencode/agents \
- && printf '%s\n' '{"$schema":"https://opencode.ai/config.json","model":"colibri/qwen3.6-colibri","plugins":[{"package":"@khalilgharbaoui/opencode-colibri","options":{"baseURL":"http://127.0.0.1:8765/v1"}}],"providers":{"chat":{"name":"chat.salamander-jewelry.net","package":"@opencode/ai/providers/openai-compatible","settings":{"baseURL":"https://chat.salamander-jewelry.net/v1"},"models":{"qwen3.6-colibri":{"name":"Qwen3.6 Colibri (LAN)","capabilities":{"tools":true,"input":["text"],"output":["text"]},"limit":{"context":262144,"output":8192}}}}}}' > /root/.config/opencode/opencode.json \
- && printf '%s\n' '---' 'description: Short-prompt agent for the local Colibri model' 'mode: primary' 'model: colibri/qwen3.6-colibri' 'permissions:' '  - action: "*"' '    resource: "*"' '    effect: deny' '  - action: shell' '    resource: "*"' '    effect: allow' '---' 'Answer briefly. Use the shell tool when you need to look at files.' > /root/.config/opencode/agents/local.md
+COPY config/opencode.json /root/.config/opencode/opencode.json
+COPY config/agents/local.md /root/.config/opencode/agents/local.md
+COPY config/plugins /root/.config/opencode/plugins
 RUN . /root/.bashrc
 COPY entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/entrypoint.sh
