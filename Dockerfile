@@ -84,7 +84,7 @@ RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-
   universal-ctags \
   zstd \
   7zip \
-  mercurial \  
+  mercurial \
   && apt-get clean \
   && rm -rf /var/lib/apt/lists/*
 
@@ -149,9 +149,10 @@ RUN mkdir -p /opt/vnu \
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile default \
  && /root/.cargo/bin/rustup component add rustfmt clippy
 
-ENV PATH="/root/.local/bin:/root/.cargo/bin:${PATH}"
+ENV PATH="/root/.opencode/bin:/root/.local/bin:/root/.cargo/bin:${PATH}"
 
 RUN curl -fsSL https://opencode.ai/v2/install | bash
+RUN opencode plugin add @khalilgharbaoui/opencode-colibri@0.1.1
 RUN . /root/.bashrc
 COPY entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/entrypoint.sh
