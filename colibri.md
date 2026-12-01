@@ -95,30 +95,40 @@ The image bakes `/root/.config/opencode/opencode.json`:
           "qwen3.6-colibri": { "context": 262144, "output": 8192 }
         }
       }
-    },
-    "/root/.config/opencode/plugins/chat"
-  ]
+    }
+  ],
+  "providers": {
+    "chat": {
+      "name": "chat.salamander-jewelry.net",
+      "env": ["CHAT_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { "baseURL": "https://chat.salamander-jewelry.net/v1" },
+      "models": {
+        "qwen3.6-colibri": {
+          "name": "qwen3.6-colibri (LAN)",
+          "limit": { "context": 262144, "output": 8192 }
+        }
+      }
+    }
+  }
 }
 ```
 
-The `models` entry is a fallback: the plugin registers the provider from it when
-the server is down, and replaces it with the live `/v1/models` list when the
-server answers. Without it, Colibri disappears from the model picker.
+The `models` plugin option is a fallback: the plugin registers the provider from
+it when the server is down, and replaces it with the live `/v1/models` list when
+the server answers. Without it, Colibri disappears from the model picker.
 
-Two endpoints, two plugins:
+Two endpoints, one plugin and one native provider:
 
 | Provider | Endpoint | How |
 |---|---|---|
 | `colibri` | `http://192.168.43.2:8765/v1` | `@khalilgharbaoui/opencode-colibri` plugin, model list from the server |
-| `chat` | `https://chat.salamander-jewelry.net/v1` | local plugin `config/plugins/chat`, same `/v1/models` discovery at the LAN URL |
+| `chat` | `https://chat.salamander-jewelry.net/v1` | native `providers.chat`, model listed explicitly |
 
-The bundled plugin hard-codes its provider id to `colibri`, so a second
-entry of the same package collides with the first. The LAN endpoint therefore
-gets its own local plugin (`config/plugins/chat/index.ts`): same idea, different
-URL. It registers provider id `chat` over
-`@opencode/ai/providers/openai-compatible`, reads `/v1/models` at setup, and
-falls back to `qwen3.6-colibri` (262144 context, 8192 output) when the server
-does not answer.
+The bundled plugin hard-codes its provider id to `colibri`, so the LAN endpoint
+uses the separate `chat` id from OpenCode's native `providers` map. Add more ids
+under `providers.chat.models` if the gateway serves them. `CHAT_API_KEY` is read
+from the opencode environment; never place it in `opencode.json`.
 
 `/root/.config/opencode/agents/local.md` is a short-prompt, shell-only agent for
 the CPU model, where a full `build` prompt can take many minutes on the first

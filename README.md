@@ -28,12 +28,12 @@ Setup guide: [`colibri.md`](colibri.md). The image ships the Colibri provider pl
 bind `0.0.0.0`. Running with `--network host` works too.
 
 The LAN instance is configured as a second provider, `chat/qwen3.6-colibri`
-(`https://chat.salamander-jewelry.net/v1`). It is a local plugin
-(`config/plugins/chat`) that registers provider id `chat` over the plain
-`openai-compatible` package, because the bundled plugin fixes its provider id to
-`colibri` — a second entry of that package would collide with the first rather
-than add a provider. The local plugin reads `/v1/models` at the LAN URL and
-falls back to `qwen3.6-colibri` when the server is unreachable.
+(`https://chat.salamander-jewelry.net/v1`), through OpenCode's native
+`providers` map. The bundled plugin fixes its provider id to `colibri`, so the
+LAN endpoint gets the separate id `chat` over the plain `openai-compatible`
+package. Add more ids under `providers.chat.models` if the gateway serves them.
+If that gateway needs a token, pass `CHAT_API_KEY` to opencode; keep it out of
+`opencode.json`.
 
 The minica root of `*.salamander-jewelry.net` is baked in from
 `certs/minica.pem`, so both `curl` and opencode (Bun/Node via
