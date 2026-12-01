@@ -19,20 +19,21 @@ opencode
 
 Setup guide: [`colibri.md`](colibri.md). The image ships the Colibri provider plugin pointed at a `coli serve`:
 
-- base URL `http://127.0.0.1:8765/v1`
+- base URL `http://192.168.43.2:8765/v1`
 - model `colibri/qwen3.6-colibri`, set as the default
+- a fallback model entry, so Colibri stays in the picker when the server is down
 - agent `local` — short prompt, shell only, for the slower CPU model
 
-`127.0.0.1` inside the container is the container itself, so run with
-`--network host`.
+`192.168.43.2` is the host address reachable from the container; the gateway must
+bind `0.0.0.0`. Running with `--network host` works too.
 
 The LAN instance is configured as a second provider, `chat/qwen3.6-colibri`
-(`https://chat.salamander-jewelry.net/v1`). It is a local plugin
-(`config/plugins/chat`) that registers provider id `chat` over the plain
-`openai-compatible` package, because the bundled plugin fixes its provider id to
-`colibri` — a second entry of that package would collide with the first rather
-than add a provider. The local plugin reads `/v1/models` at the LAN URL and
-falls back to `qwen3.6-colibri` when the server is unreachable.
+(`https://chat.salamander-jewelry.net/v1`), through OpenCode's native
+`providers` map. The bundled plugin fixes its provider id to `colibri`, so the
+LAN endpoint gets the separate id `chat` over the plain `openai-compatible`
+package. Add more ids under `providers.chat.models` if the gateway serves them.
+If that gateway needs a token, pass `CHAT_API_KEY` to opencode; keep it out of
+`opencode.json`.
 
 The minica root of `*.salamander-jewelry.net` is baked in from
 `certs/minica.pem`, so both `curl` and opencode (Bun/Node via
@@ -45,8 +46,9 @@ cd colibri/c && COLI_API_KEY=<key> ./coli serve --host 0.0.0.0 --model <dir> --k
 ```
 
 `coli serve` refuses a non-loopback bind without `COLI_API_KEY`
-(`COLI_ALLOW_INSECURE_BIND=1` overrides). Pass the same key to the plugin's
-`apiKey` option.
+(`COLI_ALLOW_INSECURE_BIND=1` overrides). Set `COLIBRI_API_KEY` to the same
+value in the opencode environment; the plugin sends it as `Authorization:
+Bearer`.
 
 ### Docker-in-Docker
 

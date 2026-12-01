@@ -60,8 +60,9 @@ cd colibri/c
   --ctx 65536 --host 0.0.0.0 --port 8765
 ```
 
-`COLI_API_KEY` in the environment is picked up by `serve`; the plugin sends it
-as `Authorization: Bearer`.
+`COLI_API_KEY` in the environment is picked up by `serve`; set `COLIBRI_API_KEY`
+to the same value for opencode, and the plugin sends it as `Authorization:
+Bearer`.
 
 ## 3. Check it
 
@@ -88,27 +89,46 @@ The image bakes `/root/.config/opencode/opencode.json`:
   "plugins": [
     {
       "package": "@khalilgharbaoui/opencode-colibri",
-      "options": { "baseURL": "http://127.0.0.1:8765/v1" }
-    },
-    "/root/.config/opencode/plugins/chat"
-  ]
+      "options": {
+        "baseURL": "http://192.168.43.2:8765/v1",
+        "models": {
+          "qwen3.6-colibri": { "context": 262144, "output": 8192 }
+        }
+      }
+    }
+  ],
+  "providers": {
+    "chat": {
+      "name": "chat.salamander-jewelry.net",
+      "env": ["CHAT_API_KEY"],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": { "baseURL": "https://chat.salamander-jewelry.net/v1" },
+      "models": {
+        "qwen3.6-colibri": {
+          "name": "qwen3.6-colibri (LAN)",
+          "limit": { "context": 262144, "output": 8192 }
+        }
+      }
+    }
+  }
 }
 ```
 
-Two endpoints, two plugins:
+The `models` plugin option is a fallback: the plugin registers the provider from
+it when the server is down, and replaces it with the live `/v1/models` list when
+the server answers. Without it, Colibri disappears from the model picker.
+
+Two endpoints, one plugin and one native provider:
 
 | Provider | Endpoint | How |
 |---|---|---|
-| `colibri` | `http://127.0.0.1:8765/v1` | `@khalilgharbaoui/opencode-colibri` plugin, model list from the server |
-| `chat` | `https://chat.salamander-jewelry.net/v1` | local plugin `config/plugins/chat`, same `/v1/models` discovery at the LAN URL |
+| `colibri` | `http://192.168.43.2:8765/v1` | `@khalilgharbaoui/opencode-colibri` plugin, model list from the server |
+| `chat` | `https://chat.salamander-jewelry.net/v1` | native `providers.chat`, model listed explicitly |
 
-The bundled plugin hard-codes its provider id to `colibri`, so a second
-entry of the same package collides with the first. The LAN endpoint therefore
-gets its own local plugin (`config/plugins/chat/index.ts`): same idea, different
-URL. It registers provider id `chat` over
-`@opencode/ai/providers/openai-compatible`, reads `/v1/models` at setup, and
-falls back to `qwen3.6-colibri` (262144 context, 8192 output) when the server
-does not answer.
+The bundled plugin hard-codes its provider id to `colibri`, so the LAN endpoint
+uses the separate `chat` id from OpenCode's native `providers` map. Add more ids
+under `providers.chat.models` if the gateway serves them. `CHAT_API_KEY` is read
+from the opencode environment; never place it in `opencode.json`.
 
 `/root/.config/opencode/agents/local.md` is a short-prompt, shell-only agent for
 the CPU model, where a full `build` prompt can take many minutes on the first
@@ -116,15 +136,17 @@ turn.
 
 ## 5. Networking from the container
 
-`127.0.0.1` inside the container is the container, not the host. Two options:
+`127.0.0.1` inside the container is the container, not the host, so the baked
+config uses `192.168.43.2:8765`. The gateway must bind `0.0.0.0`. Two options:
 
-- `docker run -it --privileged --network host myridia/opencode bash` — the
-  plugin's `127.0.0.1:8765` then reaches the host server.
-- Leave the default bridge network and use `chat/qwen3.6-colibri`, which points
-  at the LAN address `192.168.80.241`.
+- Run with `docker run -it --privileged --network host myridia/opencode bash`;
+  the host address still resolves, and `127.0.0.1:8765` reaches the server too.
+- Leave the default bridge network — the baked host address reaches the server
+  at `192.168.43.2:8765`. The `chat/qwen3.6-colibri` provider points at the LAN
+  address `192.168.80.241`.
 
-For any other host, either publish the port (`-p 8765:8765` is not enough by
-itself — the server must bind `0.0.0.0`) or use the host's reachable IP.
+For any other host, publish the port (`-p 8765:8765` is not enough by itself —
+the server must bind `0.0.0.0`) and set the reachable host IP in the config.
 
 ## 6. TLS for the LAN instance
 
