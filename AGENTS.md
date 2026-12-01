@@ -22,6 +22,8 @@ The base is pinned to `debian:trixie`. The OpenSCAD nightly repo is pinned to th
 GWDG OBS mirror (`ftp.gwdg.de`): `download.opensuse.org` redirects to mirrors that
 can be out of sync and fail apt with `File has unexpected size`. `yq` and DuckDB
 are installed as release binaries because Debian 13 does not package them.
+The image bakes `/root/.config/opencode/opencode.json` with the Colibri plugin
+pointing at `http://192.168.43.2:8000/v1` (the host's `coli serve`).
 
 ## Run
 ```bash

@@ -153,6 +153,8 @@ ENV PATH="/root/.opencode/bin:/root/.local/bin:/root/.cargo/bin:${PATH}"
 
 RUN curl -fsSL https://opencode.ai/v2/install | bash
 RUN opencode plugin add @khalilgharbaoui/opencode-colibri@0.1.1
+RUN mkdir -p /root/.config/opencode \
+ && printf '%s\n' '{"plugins":[{"package":"@khalilgharbaoui/opencode-colibri@0.1.1","options":{"baseURL":"http://192.168.43.2:8000/v1"}}]}' > /root/.config/opencode/opencode.json
 RUN . /root/.bashrc
 COPY entrypoint.sh /usr/local/bin/
 RUN chmod +x /usr/local/bin/entrypoint.sh
